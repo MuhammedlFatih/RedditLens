@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RedditLens</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <div class="popup">
+
+    <!-- ── Auth Panel ── -->
+    <div id="authPanel" style="display:none;">
+      <div style="padding: 24px 16px; display:flex; flex-direction:column; gap:12px;">
+        
+        <div style="text-align:center; margin-bottom:8px;">
+          <div style="font-size:14px; font-weight:700; color:#f0f0f0;" id="authTitle">Sign in to RedditLens</div>
+          <div style="font-size:11px; color:#555; margin-top:4px;" id="authSub">Access Pro features</div>
+        </div>
+
+        <input class="kw-input" type="email" id="authEmail" placeholder="Email" />
+        <input class="kw-input" type="password" id="authPassword" placeholder="Password" />
+        
+        <div id="authError" style="font-size:11px; color:#ff5050; display:none;"></div>
+
+        <button class="apply-btn" id="authSubmitBtn" style="width:100%; padding:10px;">Sign In</button>
+        
+        <div style="text-align:center;">
+          <button id="authSwitchBtn" style="background:none; border:none; color:#555; font-size:11px; cursor:pointer; font-family:inherit;">
+            Don't have an account? Sign up
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Pro Banner ── -->
+    <div id="proBanner" style="display:none; padding:10px 16px; background:rgba(255,69,0,0.08); border-bottom:0.5px solid rgba(255,69,0,0.2);">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <div>
+          <div style="font-size:12px; font-weight:600; color:#ff4500;">⚡ RedditLens Pro</div>
+          <div style="font-size:10px; color:#555;" id="proUserEmail"></div>
+        </div>
+        <button id="signOutBtn" style="background:none; border:0.5px solid #333; border-radius:8px; padding:4px 10px; font-size:11px; color:#555; cursor:pointer; font-family:inherit;">Sign out</button>
+      </div>
+    </div>
+
+    <!-- ── Header ── -->
+    <div class="header">
+      <div class="logo">
+        <div class="logo-mark">
+          <img src="../icons/icon48.png" alt="RedditLens" width="18" />
+        </div>
+        <div>
+          <div class="logo-name">RedditLens</div>
+          <div class="logo-sub">Feed Filter & Manager</div>
+        </div>
+      </div>
+      <div class="status-pill" id="statusPill">
+        <div class="dot"></div>
+        <span id="statusText">Active</span>
+      </div>
+    </div>
+
+    <!-- ── Navigation ── -->
+    <nav class="nav">
+      <button class="nav-item active" data-tab="filters">Filters</button>
+      <button class="nav-item" data-tab="saved">Saved</button>
+      <button class="nav-item" data-tab="settings">Settings</button>
+      <button class="nav-item" data-tab="screenshots">Screenshots</button>
+    </nav>
+
+    <!-- ── Tab: Filters ── -->
+    <div class="tab-content active" id="tab-filters">
+
+      <!-- Content Type -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-label">Content type</span>
+          <span class="section-count" id="filterCount">0 active</span>
+        </div>
+        <div class="chip-grid">
+          <button class="chip" data-filter="video">
+            <div class="chip-dot"></div>
+            <div class="chip-ico" data-icon="video"></div>
+            <div class="chip-lbl">Video &amp; GIF</div>
+          </button>
+          <button class="chip" data-filter="image">
+            <div class="chip-dot"></div>
+            <div class="chip-ico" data-icon="image"></div>
+            <div class="chip-lbl">Image &amp; Gallery</div>
+          </button>
+          <button class="chip" data-filter="text">
+            <div class="chip-dot"></div>
+            <div class="chip-ico" data-icon="text"></div>
+            <div class="chip-lbl">Text &amp; Other</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- Blocked Keywords -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-label">Blocked keywords</span>
+          <span class="section-count" id="keywordCount">0 words</span>
+        </div>
+        <div class="kw-row">
+          <input
+            class="kw-input"
+            id="keywordInput"
+            type="text"
+            placeholder="Type a keyword..."
+            maxlength="40"
+          />
+          <button class="add-btn" id="addKeywordBtn">Add</button>
+        </div>
+        <div class="tags" id="tagList">
+          <!-- JS ile doldurulur -->
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- Blocked Subreddits -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-label">Blocked subreddits</span>
+          <span class="section-count" id="subredditCount">0 subs</span>
+        </div>
+        <div class="kw-row">
+          <input
+            class="kw-input"
+            id="subredditInput"
+            type="text"
+            placeholder="e.g. worldnews"
+            maxlength="30"
+          />
+          <button class="add-btn" id="addSubredditBtn">Add</button>
+        </div>
+        <div class="tags" id="subredditList"></div>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- Minimum Score -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-label">Minimum score</span>
+        </div>
+        <div class="score-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div>
+              <div class="score-title">Minimum upvotes</div>
+              <div class="score-sub">Hide posts below this score</div>
+            </div>
+            <div id="minScoreDisplay" style="font-size:18px;font-weight:700;color:#ff4500;letter-spacing:-0.5px">0</div>
+          </div>
+          <div class="score-slider-track" id="scoreTrack">
+            <div class="score-slider-fill" id="scoreFill"></div>
+            <div class="score-slider-knob" id="scoreKnob"></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px">
+            <span class="score-tick">0</span>
+            <span class="score-tick">1k</span>
+            <span class="score-tick">5k</span>
+            <span class="score-tick">10k</span>
+            <span class="score-tick">50k+</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Tab: Saved ── -->
+    <div class="tab-content" id="tab-saved">
+
+      <div class="view-toggle">
+        <button class="view-btn active" data-view="all">All Posts</button>
+        <button class="view-btn" data-view="album">By Album</button>
+      </div>
+
+      <div class="tag-filter-row" id="albumFilterRow"></div>
+
+      <div class="empty-state" id="savedEmpty">
+        <div class="empty-ico">🔖</div>
+        <div class="empty-title">No saved posts yet</div>
+        <div class="empty-sub">Hover over any post and click Save</div>
+      </div>
+
+      <div id="savedList"></div>
+
+    </div>
+
+    <!-- ── Tab: Screenshots ── -->
+    <div class="tab-content" id="tab-screenshots">
+      <div class="empty-state" id="screenshotsEmpty">
+        <div class="empty-ico">📷</div>
+        <div class="empty-title">No screenshots yet</div>
+        <div class="empty-sub">Use the Share button on any post</div>
+      </div>
+      <div id="screenshotsList"></div>
+    </div>
+
+    <!-- ── Tab: Settings ── -->
+    <div class="tab-content" id="tab-settings">
+      <div class="section">
+        <div class="section-label" style="margin-bottom:12px">General</div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">Enable RedditLens</div>
+            <div class="setting-sub">Turn all filters on or off</div>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="enabledToggle" checked />
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </label>
+        </div>
+      </div>
+      <div class="sep"></div>
+
+        <div class="section">
+          <div class="section-label" style="margin-bottom:12px">Data</div>
+          
+          <div class="setting-row" style="margin-bottom:8px;">
+            <div>
+              <div class="setting-title">Export Data</div>
+              <div class="setting-sub">Download all saved posts and albums</div>
+            </div>
+            <button class="apply-btn" id="exportBtn" style="padding:6px 12px; font-size:11px;">Export</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Import Data</div>
+              <div class="setting-sub">Restore from a backup file</div>
+            </div>
+            <label class="apply-btn" style="padding:6px 12px; font-size:11px; cursor:pointer;">
+              Import
+              <input type="file" id="importFile" accept=".json" style="display:none;" />
+            </label>
+          </div>
+
+        </div>
+    </div>
+
+    <!-- ── Footer ── -->
+    <div class="footer">
+      <div class="footer-info">
+        <strong id="hiddenCount">0</strong> posts hidden
+      </div>
+      <button class="reset-btn" id="resetBtn">Reset</button>
+      <button class="apply-btn" id="applyBtn">Apply filters</button>
+    </div>
+
+  </div>
+
+  <script src="auth.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,730 @@
+/* ─────────────────────────────────────────────
+   RedditLens — Content Styles
+   Reddit sayfasına enjekte edilen stiller
+   ───────────────────────────────────────────── */
+
+/* ── Gizlenen postlar ─────────────────────────────────────────────────────── */
+/* display:none yerine bu yöntemi kullanıyoruz — post alanı küçülür ama
+   kullanıcı isterse "show" diyebilir (ileride eklenecek özellik) */
+
+[data-rl-hidden="true"] {
+  display: none !important;
+}
+
+/* ── Hover toolbar ────────────────────────────────────────────────────────── */
+
+.rl-toolbar {
+  position: absolute;
+  bottom: 5px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 100;
+  pointer-events: none;
+}
+
+/* Post üzerine gelinince toolbar görünür */
+shreddit-post:hover .rl-toolbar,
+[data-testid='post-container']:hover .rl-toolbar,
+.thing.link:hover .rl-toolbar {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+}
+
+/* Post'un position'ını relative yap ki toolbar absolute konumlanabilsin */
+shreddit-post,
+[data-testid='post-container'],
+.thing.link {
+  position: relative !important;
+}
+
+.rl-toolbar-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #2A2E33;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 0.5px solid #ffffff14;
+  border-radius: 16px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+}
+
+.rl-toolbar-btn svg {
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+.rl-toolbar-btn:hover {
+  background: linear-gradient(to bottom, #ff683a, #b4340d);
+  border-color: #ff683a;
+  color: #ffffff;
+}
+
+.rl-toolbar-btn:hover svg {
+  opacity: 1;
+}
+
+.rl-toolbar-btn:active {
+  transform: scale(0.96);
+}
+
+/* ── Toast bildirimi ──────────────────────────────────────────────────────── */
+
+.rl-toast {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%) translateY(12px);
+  background: #1a1a1a;
+  border: 0.5px solid #2a2a2a;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #e0e0e0;
+  z-index: 999999;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+}
+
+.rl-toast-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.rl-toast-success {
+  border-color: rgba(70, 209, 96, 0.3);
+}
+
+.rl-toast-success::before {
+  content: "✓  ";
+  color: #46d160;
+}
+
+.rl-toast-info {
+  border-color: rgba(255, 69, 0, 0.3);
+}
+
+.rl-toast-info::before {
+  content: "→  ";
+  color: #ff4500;
+}
+
+.rl-toast-error {
+  border-color: rgba(255, 80, 80, 0.3);
+}
+
+.rl-toast-error::before {
+  content: "✕  ";
+  color: #ff5050;
+}
+
+/* ── Drawer backdrop ──────────────────────────────────────────────────────── */
+
+.rl-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 999998;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+
+.rl-backdrop.rl-visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ── Drawer ───────────────────────────────────────────────────────────────── */
+
+/* YENİ */
+.rl-drawer {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 360px;
+  max-height: 80vh;
+  background: #0f0f0f;
+  border: 0.5px solid #2a2a2a;
+  border-radius: 14px;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  transform: translate(-50%, -48%) scale(0.96);
+  opacity: 0;
+  transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.22s ease;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  overflow: hidden;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.7);
+  pointer-events: none;
+}
+
+.rl-drawer.rl-open {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ── Drawer header ────────────────────────────────────────────────────────── */
+
+.rl-drawer-header {
+  padding: 14px 16px;
+  border-bottom: 0.5px solid #1e1e1e;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.rl-drawer-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f0f0f0;
+  letter-spacing: -0.1px;
+}
+
+.rl-drawer-close {
+  width: 24px;
+  height: 24px;
+  background: #1e1e1e;
+  border: 0.5px solid #2a2a2a;
+  border-radius: 50%;
+  color: #666;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, color 0.15s;
+  line-height: 1;
+}
+
+.rl-drawer-close:hover {
+  background: #2a2a2a;
+  color: #d0d0d0;
+}
+
+/* ── Drawer post preview ──────────────────────────────────────────────────── */
+
+.rl-drawer-preview {
+  margin: 12px 16px;
+  background: #161616;
+  border: 0.5px solid #252525;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.rl-preview-badge {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 69, 0, 0.1);
+  color: #ff4500;
+  flex-shrink: 0;
+}
+
+.rl-preview-title {
+  font-size: 11px;
+  color: #888;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Drawer body (scrollable) ─────────────────────────────────────────────── */
+
+.rl-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a2a transparent;
+}
+
+.rl-drawer-body::-webkit-scrollbar { width: 4px; }
+.rl-drawer-body::-webkit-scrollbar-track { background: transparent; }
+.rl-drawer-body::-webkit-scrollbar-thumb { background: #2a2a2a; border-radius: 4px; }
+
+/* ── Drawer sections ──────────────────────────────────────────────────────── */
+
+.rl-drawer-section {
+  margin-top: 16px;
+}
+
+.rl-drawer-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.rl-drawer-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.rl-drawer-sep {
+  height: 0.5px;
+  background: #1e1e1e;
+  margin: 16px 0 0;
+}
+
+/* ── Tags ─────────────────────────────────────────────────────────────────── */
+
+.rl-tag-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.rl-tag-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: #161616;
+  border: 0.5px solid #252525;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #ffffff;
+  cursor: pointer;
+  transition: all 0.15s;
+  user-select: none;
+}
+
+.rl-tag-chip:hover {
+  border-color: #333;
+  color: #aaa;
+}
+
+.rl-tag-chip.rl-tag-selected {
+  background: rgba(255, 69, 0, 0.08);
+  border-color: rgba(255, 69, 0, 0.35);
+  color: #ff6534;
+}
+
+/* Sil butonu — sadece hover'da görünür */
+.rl-tag-delete {
+  width: 13px;
+  height: 13px;
+  background: rgba(255, 255, 255, 0.07);
+  border-radius: 50%;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: #666;
+  margin-left: 2px;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+
+.rl-tag-chip:hover .rl-tag-delete {
+  display: flex;
+}
+
+.rl-tag-delete:hover {
+  background: rgba(255, 80, 80, 0.2) !important;
+  color: #ff5050 !important;
+}
+
+/* ── New tag input ────────────────────────────────────────────────────────── */
+
+.rl-new-tag-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.rl-new-tag-input {
+  flex: 1;
+  background: #161616;
+  border: 0.5px solid #252525;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: #ffffff;
+  outline: none;
+  transition: border-color 0.15s;
+  font-family: inherit;
+}
+
+.rl-new-tag-input:focus {
+  border-color: rgba(255, 69, 0, 0.4);
+}
+
+.rl-new-tag-input::placeholder {
+  color: #444;
+}
+
+.rl-new-tag-add {
+  background: #1e1e1e;
+  border: 0.5px solid #b4340d;
+  border-radius: 8px;
+  height: 30px;
+  padding: 3px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  font-family: inherit;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;    /* Dikeyde ortalar */
+  justify-content: center; /* Yatayda ortalar */
+}
+
+.rl-new-tag-add:hover {
+  background: #ff683a;
+  border: 0.5px solid #ff683a;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* ── Albums ───────────────────────────────────────────────────────────────── */
+
+.rl-album-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rl-album-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #161616;
+  border: 0.5px solid #252525;
+  border-radius: 9px;
+  padding: 9px 12px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  user-select: none;
+}
+
+.rl-album-row:hover {
+  border-color: #333;
+}
+
+.rl-album-row.rl-album-selected {
+  background: rgba(255, 69, 0, 0.06);
+  border-color: rgba(255, 69, 0, 0.3);
+}
+
+.rl-album-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: rgba(255, 69, 0, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.rl-album-name {
+  font-size: 12px;
+  color: #ffffff;
+  font-weight: 500;
+  flex: 1;
+}
+
+.rl-album-count {
+  font-size: 10px;
+  color: #555;
+}
+
+.rl-album-check {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 0.5px solid #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, border-color 0.15s;
+  flex-shrink: 0;
+}
+
+.rl-album-row.rl-album-selected .rl-album-check {
+  background: #ff4500;
+  border-color: #ff4500;
+}
+
+.rl-album-row.rl-album-selected .rl-album-check::after {
+  content: '';
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: white;
+}
+
+/* ── New album input ──────────────────────────────────────────────────────── */
+
+.rl-new-album-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.rl-new-album-input {
+  flex: 1;
+  background: #161616;
+  border: 0.5px solid #252525;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  color: #ffffff;
+  outline: none;
+  transition: border-color 0.15s;
+  font-family: inherit;
+}
+
+.rl-new-album-input:focus {
+  border-color: rgba(255, 69, 0, 0.4);
+}
+
+.rl-new-album-input::placeholder {
+  color: #444;
+}
+
+.rl-new-album-add {
+  background: #1e1e1e;
+  border: 0.5px solid #b4340d;
+  border-radius: 8px;
+  height: 30px;
+  padding: 7px 12px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #ffffff;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;    /* Dikeyde ortalar */
+  justify-content: center; /* Yatayda ortalar */
+}
+
+.rl-new-album-add:hover {
+  background: #ff683a;
+  border: 0.5px solid #ff683a;
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+/* ── Drawer footer ────────────────────────────────────────────────────────── */
+
+.rl-drawer-footer {
+  padding: 10px 16px;
+  border-top: 0.5px solid #1e1e1e;
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+  background: #0d0d0d;
+}
+
+.rl-drawer-cancel {
+  flex: 1;
+  background: #161616;
+  border: 0.5px solid #252525;
+  border-radius: 9px;
+  padding: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+  display: flex;
+  align-items: center;    /* Dikeyde ortalar */
+  justify-content: center; /* Yatayda ortalar */
+}
+
+.rl-drawer-cancel:hover {
+  background: #1e1e1e;
+  transform: translateY(-2px);
+}
+
+.rl-drawer-save {
+  flex: 2;
+  background: linear-gradient(to bottom, #ff683a, #b4340d);
+  border: none;
+  border-radius: 9px;
+  padding: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+  display: flex;
+  align-items: center;    /* Dikeyde ortalar */
+  justify-content: center; /* Yatayda ortalar */
+}
+
+.rl-drawer-save:hover {
+  background: #e03d00;
+  transform: translateY(-2px);
+}
+
+.rl-drawer-save:active {
+  transform: scale(0.97);
+}
+
+/* ── Screenshot Modal ─────────────────────────────────────────────────────── */
+
+.rl-screenshot-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 9999999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.rl-screenshot-backdrop.rl-visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.rl-screenshot-modal {
+  background: #0f0f0f;
+  border: 0.5px solid #ff683a;
+  border-radius: 14px;
+  padding: 16px;
+  width: 420px;
+  max-width: 90vw;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transform: translateY(8px);
+  transition: transform 0.2s ease;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.7);
+}
+
+.rl-screenshot-backdrop.rl-visible .rl-screenshot-modal {
+  transform: translateY(0);
+}
+
+.rl-screenshot-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rl-screenshot-modal-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.rl-screenshot-preview {
+  width: 100%;
+  border-radius: 8px;
+  border: 0.5px solid #252525;
+  display: block;
+}
+
+.rl-screenshot-modal-footer {
+  display: flex;
+  gap: 8px;
+}
+
+.rl-screenshot-cancel {
+  flex: 1;
+  background: #161616;
+  border: 0.5px solid #252525;
+  border-radius: 9px;
+  padding: 9px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rl-screenshot-cancel:hover { background: #1e1e1e; }
+
+.rl-screenshot-download {
+  flex: 2;
+  background: linear-gradient(to bottom, #ff683a, #b4340d);
+  border: none;
+  height: 15px;
+  border-radius: 9px;
+  padding: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s;
+  text-align: center;
+  text-decoration: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rl-screenshot-download:hover { 
+  background: linear-gradient(to bottom, #ff683a, #b4340d); 
+  transform: translateY(-2px); 
+}
+
+.rl-album-delete {
+  background: transparent;
+  border: none;
+  color: #444;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+  transition: color 0.15s;
+  margin-left: 4px;
+}
+
+.rl-album-delete:hover {
+  color: #ff5050;
+}
