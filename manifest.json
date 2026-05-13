@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RedditLens",
-  "version": "2.0.0",
+  "version": "2.1.1",
   "description": "Reddit feed filter, post manager and content enhancer.",
 
   "permissions": [
@@ -12,10 +12,7 @@
 
   "host_permissions": [
     "https://www.reddit.com/*",
-    "https://old.reddit.com/*",
-    "https://*.supabase.co/*",
-    "http://localhost:3000/*",
-    "<all_urls>"
+    "https://old.reddit.com/*"
   ],
 
   "action": {

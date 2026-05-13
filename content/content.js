@@ -193,6 +193,7 @@ function generateId() {
     });
 
     post.appendChild(toolbar);
+
   }
 
   // ── Toolbar aksiyonları ───────────────────────────────────────────────────
@@ -402,25 +403,6 @@ function generateId() {
 
     const albums = await getAllAlbums();
 
-    // Pro kontrolü
-    const sessionResult = await chrome.storage.sync.get("rlSession");
-    const session = sessionResult.rlSession ?? null;
-    let pro = false;
-    if (session) {
-      const res = await fetch("http://localhost:3000/api/check-pro", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: session.user.id }),
-      });
-      const data = await res.json();
-      pro = data.is_pro;
-    }
-
-    if (!pro && albums.length >= 3) {
-      showToast("Free limit: 3 albums. Upgrade to Pro!", "error");
-      return;
-    }
-
     if (albums.some((a) => a.name === raw)) { input.value = ""; return; }
     albums.push({ name: raw });
     await chrome.storage.sync.set({ rlAlbums: albums });
@@ -434,25 +416,6 @@ function generateId() {
     const result = await chrome.storage.sync.get("rlSavedPosts");
     const saved  = result.rlSavedPosts ?? [];
     const session = result.rlSession ?? null;
-
-    // Pro kontrolü
-    let pro = false;
-    if (session) {
-      const res = await fetch("http://localhost:3000/api/check-pro", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ user_id: session.user.id }),
-      });
-      const data = await res.json();
-      pro = data.is_pro;
-    }
-
-    // Free limiti
-    if (!pro && saved.length >= 10) {
-      showToast("Free limit reached! Upgrade to Pro for unlimited saves.", "error");
-      closeDrawer();
-      return;
-    }
 
     const existingIndex = saved.findIndex((p) => p.id === drawerPostData.id);
     const postToSave    = {

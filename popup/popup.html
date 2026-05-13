@@ -10,42 +10,6 @@
 
   <div class="popup">
 
-    <!-- ── Auth Panel ── -->
-    <div id="authPanel" style="display:none;">
-      <div style="padding: 24px 16px; display:flex; flex-direction:column; gap:12px;">
-        
-        <div style="text-align:center; margin-bottom:8px;">
-          <div style="font-size:14px; font-weight:700; color:#f0f0f0;" id="authTitle">Sign in to RedditLens</div>
-          <div style="font-size:11px; color:#555; margin-top:4px;" id="authSub">Access Pro features</div>
-        </div>
-
-        <input class="kw-input" type="email" id="authEmail" placeholder="Email" />
-        <input class="kw-input" type="password" id="authPassword" placeholder="Password" />
-        
-        <div id="authError" style="font-size:11px; color:#ff5050; display:none;"></div>
-
-        <button class="apply-btn" id="authSubmitBtn" style="width:100%; padding:10px;">Sign In</button>
-        
-        <div style="text-align:center;">
-          <button id="authSwitchBtn" style="background:none; border:none; color:#555; font-size:11px; cursor:pointer; font-family:inherit;">
-            Don't have an account? Sign up
-          </button>
-        </div>
-
-      </div>
-    </div>
-
-    <!-- ── Pro Banner ── -->
-    <div id="proBanner" style="display:none; padding:10px 16px; background:rgba(255,69,0,0.08); border-bottom:0.5px solid rgba(255,69,0,0.2);">
-      <div style="display:flex; align-items:center; justify-content:space-between;">
-        <div>
-          <div style="font-size:12px; font-weight:600; color:#ff4500;">⚡ RedditLens Pro</div>
-          <div style="font-size:10px; color:#555;" id="proUserEmail"></div>
-        </div>
-        <button id="signOutBtn" style="background:none; border:0.5px solid #333; border-radius:8px; padding:4px 10px; font-size:11px; color:#555; cursor:pointer; font-family:inherit;">Sign out</button>
-      </div>
-    </div>
-
     <!-- ── Header ── -->
     <div class="header">
       <div class="logo">
@@ -219,31 +183,22 @@
           </label>
         </div>
       </div>
+
       <div class="sep"></div>
 
-        <div class="section">
-          <div class="section-label" style="margin-bottom:12px">Data</div>
-          
-          <div class="setting-row" style="margin-bottom:8px;">
-            <div>
-              <div class="setting-title">Export Data</div>
-              <div class="setting-sub">Download all saved posts and albums</div>
-            </div>
-            <button class="apply-btn" id="exportBtn" style="padding:6px 12px; font-size:11px;">Export</button>
+      <div class="section">
+        <div class="section-label" style="margin-bottom:12px">Support</div>
+        <div class="setting-row">
+          <div>
+            <div class="setting-title">☕ Support RedditLens</div>
+            <div class="setting-sub">Help keep the extension free</div>
           </div>
-
-          <div class="setting-row">
-            <div>
-              <div class="setting-title">Import Data</div>
-              <div class="setting-sub">Restore from a backup file</div>
-            </div>
-            <label class="apply-btn" style="padding:6px 12px; font-size:11px; cursor:pointer;">
-              Import
-              <input type="file" id="importFile" accept=".json" style="display:none;" />
-            </label>
-          </div>
-
+          <button class="apply-btn" id="donateBtn" style="padding:6px 12px; font-size:11px;">Donate</button>
         </div>
+      </div>
+
+      <div class="sep"></div>
+
     </div>
 
     <!-- ── Footer ── -->
@@ -257,7 +212,6 @@
 
   </div>
 
-  <script src="auth.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
